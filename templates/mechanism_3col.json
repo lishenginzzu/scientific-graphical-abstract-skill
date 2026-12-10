@@ -1,0 +1,73 @@
+{
+  "_template_meta": {
+    "name": "mechanism_3col",
+    "description": "3-column deep-dive layout: (1) Problem & Biological/Material System -> (2) Detailed Mechanism/Pathway -> (3) Quantitative Results & Conclusion.",
+    "best_for": "Molecular biology pathways, catalytic mechanisms, membrane transport, or materials structure-property studies."
+  },
+  "preset": "nature_landscape",
+  "palette": "nature_biomed",
+  "layout": "mechanism_3col",
+  "title": "<Mechanistic Graphical Abstract Title>",
+  "subtitle": "<System -> Mechanism -> Quantitative Outcome>",
+  "study_badge": "<Primary Biological / Material System>",
+  "conditions": "<Assay conditions, concentration, scale, n>",
+  "sources": [
+    {"id": "S1", "file": "<source_file>", "locator": "<section/figure>", "note": "<evidence>"}
+  ],
+  "panels": [
+    {
+      "id": "panel-problem",
+      "role": "problem",
+      "step_label": "1",
+      "title": "Problem & System",
+      "width_weight": 0.9,
+      "source_id": "S1",
+      "summary": "<Biological/material context and scientific question>",
+      "entities": [
+        {"id": "s-ent-1", "icon": "cell", "name": "<Target System>", "detail": "<Compartment / scale>", "scale": "10 μm", "source_id": "S1"},
+        {"id": "s-ent-2", "icon": "warning", "name": "<Challenge>", "detail": "<Unresolved mechanism>", "source_id": "S1"}
+      ],
+      "scale_bar": {"label": "10 μm", "length_px": 54}
+    },
+    {
+      "id": "panel-method",
+      "role": "method",
+      "step_label": "2",
+      "title": "Molecular / Causal Mechanism",
+      "width_weight": 1.15,
+      "source_id": "S1",
+      "summary": "<Stepwise causal interactions with directional arrows>",
+      "entity_flow": true,
+      "entities": [
+        {"id": "m-ent-1", "icon": "molecule", "name": "<Upstream Signal / Ligand>", "detail": "<Binding / trigger>", "relation_to_next": "flow", "source_id": "S1"},
+        {"id": "m-ent-2", "icon": "membrane", "name": "<Receptor / Transducer>", "detail": "<Conformational or signaling event>", "relation_to_next": "inhibition", "source_id": "S1"},
+        {"id": "m-ent-3", "icon": "dna", "name": "<Downstream Effector>", "detail": "<Transcriptional or functional shift>", "source_id": "S1"}
+      ]
+    },
+    {
+      "id": "panel-results",
+      "role": "results",
+      "step_label": "3",
+      "title": "Results & Conclusion",
+      "width_weight": 1.2,
+      "source_id": "S1",
+      "summary": "<Quantitative validation and primary conclusion>",
+      "chart": {
+        "type": "line",
+        "title": "<Dose / Time Response>",
+        "x_label": "<Condition>",
+        "y_label": "<Response>",
+        "unit": "%",
+        "categories": ["0h", "6h", "12h", "24h"],
+        "series": [
+          {"name": "Control", "values": [100, 95, 92, 90]},
+          {"name": "Treated", "values": [100, 62, 38, 22]}
+        ],
+        "source_id": "S1"
+      },
+      "highlights": [
+        {"value": "78% ↓", "label": "<Validated outcome>", "source_id": "S1"}
+      ]
+    }
+  ]
+}

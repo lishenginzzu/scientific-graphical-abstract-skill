@@ -1,0 +1,58 @@
+{
+  "_template_meta": {
+    "name": "comparison_split",
+    "description": "Side-by-side Conventional/Control vs Proposed/Treatment comparison with dedicated quantitative evidence and conclusion panel.",
+    "best_for": "Before/after interventions, catalyst/material upgrades, therapeutic vs placebo comparisons."
+  },
+  "preset": "elsevier_standard",
+  "palette": "tol_bright",
+  "layout": "comparison_split",
+  "title": "<Comparative Graphical Abstract Title>",
+  "subtitle": "<Conventional Baseline vs Proposed Approach -> Quantitative Gain>",
+  "conditions": "<Matched experimental conditions>",
+  "sources": [
+    {"id": "S1", "file": "<source_file>", "locator": "<table/figure>", "note": "<comparison source>"}
+  ],
+  "panels": [
+    {
+      "id": "panel-problem",
+      "role": "problem",
+      "step_label": "VS",
+      "title": "Conventional / Control",
+      "width_weight": 0.95,
+      "source_id": "S1",
+      "summary": "<Limitation of conventional route>",
+      "entities": [
+        {"id": "cmp-1", "icon": "warning", "name": "<Baseline State>", "detail": "<High loss / low selectivity>", "source_id": "S1"}
+      ]
+    },
+    {
+      "id": "panel-method",
+      "role": "method",
+      "step_label": "★",
+      "title": "Proposed Strategy",
+      "width_weight": 1.0,
+      "source_id": "S1",
+      "summary": "<Targeted intervention overcoming bottleneck>",
+      "entities": [
+        {"id": "cmp-2", "icon": "protein", "name": "<Engineered Solution>", "detail": "<Selective mechanism>", "source_id": "S1"}
+      ]
+    },
+    {
+      "id": "panel-results",
+      "role": "results",
+      "step_label": "→",
+      "title": "Measured Outcome & Conclusion",
+      "width_weight": 1.25,
+      "source_id": "S1",
+      "chart": {
+        "type": "horizontal_bar",
+        "title": "<Direct Benchmark>",
+        "unit": "%",
+        "categories": ["Control", "Proposed"],
+        "series": [{"name": "Yield", "values": [42.0, 91.5]}],
+        "source_id": "S1"
+      }
+    }
+  ]
+}

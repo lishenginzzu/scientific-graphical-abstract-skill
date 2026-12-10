@@ -1,0 +1,71 @@
+{
+  "_template_meta": {
+    "name": "grid_2x2",
+    "description": "Balanced 2x2 single-page grid for dense multi-entity and multi-chart scientific summaries.",
+    "best_for": "Square or tall canvases (Cell, 16:10, 4:3) requiring generous room for both schematics and quantitative plots."
+  },
+  "preset": "general_academic_widescreen",
+  "palette": "materials_energy",
+  "layout": "grid_2x2",
+  "title": "<2x2 Structured Graphical Abstract Title>",
+  "subtitle": "<Problem (TL) -> Method (TR) -> Results (BL) -> Conclusion (BR)>",
+  "conditions": "<Experimental parameters & replicates>",
+  "sources": [
+    {"id": "S1", "file": "<source_file>", "locator": "<page/table>", "note": "<evidence>"}
+  ],
+  "panels": [
+    {
+      "id": "panel-problem",
+      "role": "problem",
+      "step_label": "A",
+      "title": "Research Question",
+      "source_id": "S1",
+      "summary": "<Core limitation of current systems>",
+      "entities": [
+        {"id": "g-ent-1", "icon": "nanoparticle", "name": "<Baseline System>", "detail": "<Known trade-off>", "source_id": "S1"}
+      ]
+    },
+    {
+      "id": "panel-method",
+      "role": "method",
+      "step_label": "B",
+      "title": "Design & Synthesis",
+      "source_id": "S1",
+      "summary": "<Key structural or algorithmic innovation>",
+      "entities": [
+        {"id": "g-ent-2", "icon": "device", "name": "<Proposed Architecture>", "detail": "<Key feature>", "source_id": "S1"}
+      ]
+    },
+    {
+      "id": "panel-results",
+      "role": "results",
+      "step_label": "C",
+      "title": "Quantitative Performance",
+      "source_id": "S1",
+      "chart": {
+        "type": "grouped_bar",
+        "title": "<Performance Across Conditions>",
+        "y_label": "<Efficiency>",
+        "unit": "%",
+        "categories": ["Cond 1", "Cond 2", "Cond 3"],
+        "series": [
+          {"name": "Baseline", "values": [52, 48, 41]},
+          {"name": "Proposed", "values": [84, 81, 76]}
+        ],
+        "source_id": "S1"
+      }
+    },
+    {
+      "id": "panel-conclusion",
+      "role": "conclusion",
+      "step_label": "D",
+      "title": "Conclusion & Impact",
+      "source_id": "S1",
+      "summary": "<Key scientific conclusion and operational boundary>",
+      "highlights": [
+        {"value": "84%", "label": "<Peak metric>", "source_id": "S1"},
+        {"value": "1.8×", "label": "<Gain vs baseline>", "source_id": "S1"}
+      ]
+    }
+  ]
+}

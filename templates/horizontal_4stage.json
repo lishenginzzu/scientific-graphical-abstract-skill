@@ -1,0 +1,78 @@
+{
+  "_template_meta": {
+    "name": "horizontal_4stage",
+    "description": "Classic left-to-right 4-pillar scientific Graphical Abstract: Problem -> Method -> Core Results -> Conclusion.",
+    "best_for": "General papers, translational biomedicine, engineering pipelines, and multi-stage workflows."
+  },
+  "preset": "general_academic_widescreen",
+  "palette": "okabe_ito_academic",
+  "layout": "horizontal_4stage",
+  "title": "<Concise, Source-Grounded Main Title>",
+  "subtitle": "<1-line scientific context or key takeaway>",
+  "study_badge": "<Domain / Model / Condition>",
+  "conditions": "<Sample size n, temperature/dose/assay conditions>",
+  "sources": [
+    {"id": "S1", "file": "<source_file>", "locator": "<page/table/section>", "note": "<what fact it supports>"}
+  ],
+  "panels": [
+    {
+      "id": "panel-problem",
+      "role": "problem",
+      "step_label": "1",
+      "title": "Research Problem",
+      "width_weight": 0.9,
+      "source_id": "S1",
+      "summary": "<Core scientific bottleneck or knowledge gap>",
+      "entities": [
+        {"id": "p-ent-1", "icon": "warning", "name": "<Target Problem>", "detail": "<Key limitation>", "source_id": "S1"}
+      ]
+    },
+    {
+      "id": "panel-method",
+      "role": "method",
+      "step_label": "2",
+      "title": "Method / Mechanism",
+      "width_weight": 1.05,
+      "source_id": "S1",
+      "summary": "<Experimental or computational strategy>",
+      "entity_flow": true,
+      "entities": [
+        {"id": "m-ent-1", "icon": "flask", "name": "<Step A>", "detail": "<Condition / reagent>", "relation_to_next": "flow", "source_id": "S1"},
+        {"id": "m-ent-2", "icon": "microscope", "name": "<Step B>", "detail": "<Measurement / assay>", "source_id": "S1"}
+      ]
+    },
+    {
+      "id": "panel-results",
+      "role": "results",
+      "step_label": "3",
+      "title": "Core Results",
+      "width_weight": 1.25,
+      "source_id": "S1",
+      "summary": "<Quantitative finding directly backed by source data>",
+      "chart": {
+        "type": "bar",
+        "title": "<Metric Comparison>",
+        "y_label": "<Metric>",
+        "unit": "<Unit>",
+        "categories": ["Control", "Treatment"],
+        "series": [{"name": "Primary", "values": [10.0, 25.0], "errors": [1.2, 2.0], "significance": ["", "***"]}],
+        "source_id": "S1"
+      }
+    },
+    {
+      "id": "panel-conclusion",
+      "role": "conclusion",
+      "step_label": "4",
+      "title": "Conclusion",
+      "width_weight": 0.85,
+      "source_id": "S1",
+      "summary": "<Validated scientific takeaway and impact>",
+      "entities": [
+        {"id": "c-ent-1", "icon": "check", "name": "<Core Takeaway>", "detail": "<Mechanism-to-outcome link>", "source_id": "S1"}
+      ],
+      "highlights": [
+        {"value": "<+150%>", "label": "<Key improvement>", "source_id": "S1"}
+      ]
+    }
+  ]
+}

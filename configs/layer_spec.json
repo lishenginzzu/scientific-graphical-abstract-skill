@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "description": "Canonical Inkscape/Illustrator-compatible SVG layer specification for editable scientific Graphical Abstracts.",
+    "version": "1.0.0"
+  },
+  "namespaces": {
+    "svg": "http://www.w3.org/2000/svg",
+    "inkscape": "http://www.inkscape.org/namespaces/inkscape",
+    "sodipodi": "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd",
+    "xlink": "http://www.w3.org/1999/xlink"
+  },
+  "required_layers_order": [
+    {
+      "id": "layer-background",
+      "label": "01_Background_and_Grid",
+      "purpose": "Canvas background, header banner, footer strip, subtle panel frames."
+    },
+    {
+      "id": "layer-panels",
+      "label": "02_Narrative_Panels",
+      "purpose": "Structured containers for Problem, Method, Results, and Conclusion panels with step badges."
+    },
+    {
+      "id": "layer-entities",
+      "label": "03_Scientific_Entities_and_Schematics",
+      "purpose": "Editable vector icons, molecular/cellular/material/device schematics, spatial zones, and scale bars."
+    },
+    {
+      "id": "layer-charts",
+      "label": "04_Data_Charts_and_Encodings",
+      "purpose": "Native vector data plots (bars, lines, scatter, heatmaps, error bars) bound directly to source data."
+    },
+    {
+      "id": "layer-connectors",
+      "label": "05_Causal_and_Flow_Arrows",
+      "purpose": "Directional workflow arrows, activation/inhibition connectors, and inter-panel reading guides."
+    },
+    {
+      "id": "layer-annotations",
+      "label": "06_Live_Text_and_Annotations",
+      "purpose": "All editable <text>/<tspan> titles, entity labels, numeric callouts, units, and statistical annotations."
+    },
+    {
+      "id": "layer-legends",
+      "label": "07_Legends_Scales_and_Provenance",
+      "purpose": "Synchronized color/symbol legends, scale bars, experimental condition badges, and compact source footer."
+    }
+  ],
+  "editability_rules": [
+    "Every text label MUST be a native <text> element (optionally with <tspan> lines), never converted to <path> outlines.",
+    "Every major group MUST carry a semantic id, inkscape:groupmode='layer' (for top-level layers), and inkscape:label.",
+    "Every scientific entity, connector, data bar/point, and claim SHOULD carry data-source-id and data-element-role attributes for traceability.",
+    "Embedded <metadata> MUST store machine-readable provenance JSON (spec version, palette, preset, source citations, change history).",
+    "Avoid external image URLs or unembedded raster <image> elements as substitutes for diagrams."
+  ]
+}

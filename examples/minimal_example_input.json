@@ -1,0 +1,29 @@
+{
+  "_notice": "ILLUSTRATIVE MINIMAL EXAMPLE ONLY. This is a synthetic demonstration input to illustrate the Skill interface and pipeline. It is NOT an official competition case or hidden benchmark.",
+  "case_id": "example-illustrative-001",
+  "title": "Single-Atom Ni-N4 Catalyst for Selective CO2 Electroreduction",
+  "study_summary": {
+    "problem": "Bulk Ni electrodes suffer from severe parasitic hydrogen evolution reaction (HER), limiting CO Faradaic efficiency (FE_CO) to 28.4% at -0.8 V vs RHE.",
+    "method": "Pyrolysis of ZIF-8 doped with Ni(NO3)2 at 900 °C yields atomically dispersed Ni-N4 sites on porous N-doped carbon (Ni-NC), verified by HAADF-STEM (scale bar 5 nm) and XANES.",
+    "results": {
+      "metric": "CO Faradaic Efficiency (%)",
+      "condition": "0.5 M KHCO3, -0.8 V vs RHE, n = 3 independent electrodes",
+      "series": [
+        {"catalyst": "Bulk Ni", "FE_CO_pct": 28.4, "sd": 2.1},
+        {"catalyst": "N-doped Carbon", "FE_CO_pct": 46.2, "sd": 3.0},
+        {"catalyst": "Ni-N4/NC (Proposed)", "FE_CO_pct": 94.6, "sd": 1.4}
+      ],
+      "stability_hours": 48,
+      "stability_retention_pct": 96.2
+    },
+    "conclusion": "Isolated Ni-N4 coordination lowers *COOH formation barrier while suppressing *H adsorption, achieving 3.3x higher FE_CO with 48 h durability."
+  },
+  "output_contract": {
+    "case_id": "example-illustrative-001",
+    "editable_svg": "path/to/graphical_abstract.svg",
+    "preview_png": "path/to/graphical_abstract.png",
+    "export_pdf": "path/to/graphical_abstract.pdf",
+    "provenance_map": "path/to/provenance_map.json",
+    "status": "completed"
+  }
+}
