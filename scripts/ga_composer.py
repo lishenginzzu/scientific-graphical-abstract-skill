@@ -309,6 +309,7 @@ def render_chart_svg(
     palette: Dict[str, Any],
     font_family: str,
     base_dir: Path,
+    min_fs: float = 14.0,
 ) -> Tuple[str, str, List[Dict[str, str]]]:
     """
     Render a native editable SVG chart inside (x, y, w, h).
@@ -349,9 +350,9 @@ def render_chart_svg(
     legend_entries: List[Dict[str, str]] = []
 
     if title:
-        t_lines = wrap_text(title, w - 20, 12.0, max_lines=2)
+        t_lines = wrap_text(title, w - 20, min_fs, max_lines=2)
         t_svg, _ = svg_text_block(
-            f"{chart_id}-title", x + w / 2.0, y + 17.0, t_lines, 12.0,
+            f"{chart_id}-title", x + w / 2.0, y + 19.0, t_lines, min_fs,
             text_primary, font_family, font_weight="700", anchor="middle", source_id=src_id
         )
         ann.append("  " + t_svg)
@@ -389,7 +390,7 @@ def render_chart_svg(
             val_str = _fmt_tick(val, max_v - min_v)
             ann.append(
                 f'  <text x="{px - 6:.1f}" y="{ty + 4:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="10.5" fill="{text_muted}" text-anchor="end">{escape(val_str)}</text>'
+                f'font-size="{min_fs:.1f}" fill="{text_muted}" text-anchor="end">{escape(val_str)}</text>'
             )
 
         # Axes
@@ -442,16 +443,16 @@ def render_chart_svg(
                     val_txt = f"{val_txt} {sigs[c_idx]}"
                 ann.append(
                     f'  <text x="{bx + bar_w / 2.0:.1f}" y="{max(py + 10, label_y):.1f}" '
-                    f'font-family="{escape(font_family)}" font-size="10.0" font-weight="600" '
+                    f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" font-weight="600" '
                     f'fill="{text_primary}" text-anchor="middle"{src_attr}>{escape(val_txt)}</text>'
                 )
 
         # X category labels
         for c_idx, cat in enumerate(categories):
             cx = px + (c_idx + 0.5) * group_w
-            c_lines = wrap_text(cat, group_w - 4, 10.5, max_lines=2)
+            c_lines = wrap_text(cat, group_w - 4, min_fs, max_lines=2)
             c_svg, _ = svg_text_block(
-                f"{chart_id}-xcat-{c_idx}", cx, py + ph + 14.0, c_lines, 10.5,
+                f"{chart_id}-xcat-{c_idx}", cx, py + ph + 16.0, c_lines, min_fs,
                 axis_color, font_family, anchor="middle", line_height=1.15
             )
             ann.append("  " + c_svg)
@@ -494,14 +495,14 @@ def render_chart_svg(
                 label_anchor_x = max(label_anchor_x, right_e)
             ann.append(
                 f'  <text x="{px - 6:.1f}" y="{by + bar_h / 2.0 + 4:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="10.5" fill="{text_primary}" text-anchor="end">{escape(categories[idx])}</text>'
+                f'font-size="{min_fs:.1f}" fill="{text_primary}" text-anchor="end">{escape(categories[idx])}</text>'
             )
             val_txt = f"{v:g}{escape(unit)}"
             if idx < len(sigs) and sigs[idx]:
                 val_txt += f" {escape(str(sigs[idx]))}"
             ann.append(
                 f'  <text x="{label_anchor_x + 7:.1f}" y="{by + bar_h / 2.0 + 4:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="10.5" font-weight="600" fill="{text_primary}" text-anchor="start">{val_txt}</text>'
+                f'font-size="{min_fs:.1f}" font-weight="600" fill="{text_primary}" text-anchor="start">{val_txt}</text>'
             )
             legend_entries.append({"label": categories[idx], "color": color, "shape": "rect", "source_id": src_id})
 
@@ -519,7 +520,7 @@ def render_chart_svg(
             geom.append(f'  <line x1="{px:.1f}" y1="{ty:.1f}" x2="{px + pw:.1f}" y2="{ty:.1f}" stroke="{grid_color}" stroke-width="1"/>')
             ann.append(
                 f'  <text x="{px - 6:.1f}" y="{ty + 4:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="10.5" fill="{text_muted}" text-anchor="end">{escape(_fmt_tick(val, max_v - min_v))}</text>'
+                f'font-size="{min_fs:.1f}" fill="{text_muted}" text-anchor="end">{escape(_fmt_tick(val, max_v - min_v))}</text>'
             )
         geom.append(f'  <line x1="{px:.1f}" y1="{py:.1f}" x2="{px:.1f}" y2="{py + ph:.1f}" stroke="{axis_color}" stroke-width="1.5"/>')
         geom.append(f'  <line x1="{px:.1f}" y1="{py + ph:.1f}" x2="{px + pw:.1f}" y2="{py + ph:.1f}" stroke="{axis_color}" stroke-width="1.5"/>')
@@ -567,14 +568,14 @@ def render_chart_svg(
                 if i < len(sigs) and sigs[i]:
                     ann.append(
                         f'  <text x="{cx:.1f}" y="{max(py + 10, label_y):.1f}" font-family="{escape(font_family)}" '
-                        f'font-size="10.0" font-weight="600" fill="{text_primary}" text-anchor="middle">{escape(str(sigs[i]))}</text>'
+                        f'font-size="{min_fs:.1f}" font-weight="600" fill="{text_primary}" text-anchor="middle">{escape(str(sigs[i]))}</text>'
                     )
 
         for i, cat in enumerate(categories):
             cx = px + i * step_x
             ann.append(
                 f'  <text x="{cx:.1f}" y="{py + ph + 15:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="10.0" fill="{axis_color}" text-anchor="middle">{escape(cat)}</text>'
+                f'font-size="{min_fs:.1f}" fill="{axis_color}" text-anchor="middle">{escape(cat)}</text>'
             )
 
     elif ctype == "scatter":
@@ -612,7 +613,7 @@ def render_chart_svg(
             geom.append(f'  <line x1="{px:.1f}" y1="{ty:.1f}" x2="{px + pw:.1f}" y2="{ty:.1f}" stroke="{grid_color}" stroke-width="1"/>')
             ann.append(
                 f'  <text x="{px - 6:.1f}" y="{ty + 4:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="10.5" fill="{text_muted}" text-anchor="end">{escape(_fmt_tick(val, max_v - min_v))}</text>'
+                f'font-size="{min_fs:.1f}" fill="{text_muted}" text-anchor="end">{escape(_fmt_tick(val, max_v - min_v))}</text>'
             )
         geom.append(f'  <line x1="{px:.1f}" y1="{py:.1f}" x2="{px:.1f}" y2="{py + ph:.1f}" stroke="{axis_color}" stroke-width="1.5"/>')
         geom.append(f'  <line x1="{px:.1f}" y1="{py + ph:.1f}" x2="{px + pw:.1f}" y2="{py + ph:.1f}" stroke="{axis_color}" stroke-width="1.5"/>')
@@ -656,7 +657,7 @@ def render_chart_svg(
                 if i < len(sigs) and sigs[i]:
                     ann.append(
                         f'  <text x="{cx:.1f}" y="{max(py + 10, label_y):.1f}" font-family="{escape(font_family)}" '
-                        f'font-size="10.0" font-weight="600" fill="{text_primary}" text-anchor="middle">{escape(str(sigs[i]))}</text>'
+                        f'font-size="{min_fs:.1f}" font-weight="600" fill="{text_primary}" text-anchor="middle">{escape(str(sigs[i]))}</text>'
                     )
 
         if use_numeric_x:
@@ -666,14 +667,14 @@ def render_chart_svg(
                 cx = px + frac * pw
                 ann.append(
                     f'  <text x="{cx:.1f}" y="{py + ph + 15:.1f}" font-family="{escape(font_family)}" '
-                    f'font-size="10.0" fill="{axis_color}" text-anchor="middle">{escape(_fmt_tick(xv, x_max - x_min))}</text>'
+                    f'font-size="{min_fs:.1f}" fill="{axis_color}" text-anchor="middle">{escape(_fmt_tick(xv, x_max - x_min))}</text>'
                 )
         else:
             for i, cat in enumerate(categories):
                 cx = px + (i / max(1, n_cat - 1)) * pw
                 ann.append(
                     f'  <text x="{cx:.1f}" y="{py + ph + 15:.1f}" font-family="{escape(font_family)}" '
-                    f'font-size="10.0" fill="{axis_color}" text-anchor="middle">{escape(cat)}</text>'
+                    f'font-size="{min_fs:.1f}" fill="{axis_color}" text-anchor="middle">{escape(cat)}</text>'
                 )
 
     elif ctype == "heatmap":
@@ -702,18 +703,18 @@ def render_chart_svg(
                 txt_col = "#FFFFFF" if frac > 0.55 else text_primary
                 ann.append(
                     f'  <text x="{rx + cw / 2.0:.1f}" y="{ry + ch_cell / 2.0 + 4:.1f}" '
-                    f'font-family="{escape(font_family)}" font-size="10.0" font-weight="600" '
+                    f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" font-weight="600" '
                     f'fill="{txt_col}" text-anchor="middle">{float(val):g}</text>'
                 )
             row_lab = row_labels[r_i] if r_i < len(row_labels) else f"R{r_i + 1}"
             ann.append(
                 f'  <text x="{px - 6:.1f}" y="{py + r_i * ch_cell + ch_cell / 2.0 + 4:.1f}" '
-                f'font-family="{escape(font_family)}" font-size="10.0" fill="{axis_color}" text-anchor="end">{escape(row_lab)}</text>'
+                f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" fill="{axis_color}" text-anchor="end">{escape(row_lab)}</text>'
             )
         for c_i, clab in enumerate(col_labels):
             ann.append(
-                f'  <text x="{px + (c_i + 0.5) * cw:.1f}" y="{py + ph + 14:.1f}" '
-                f'font-family="{escape(font_family)}" font-size="10.0" fill="{axis_color}" text-anchor="middle">{escape(clab)}</text>'
+                f'  <text x="{px + (c_i + 0.5) * cw:.1f}" y="{py + ph + 16:.1f}" '
+                f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" fill="{axis_color}" text-anchor="middle">{escape(clab)}</text>'
             )
 
     # Axis titles
@@ -722,18 +723,165 @@ def render_chart_svg(
         cy = py + ph / 2.0
         ann.append(
             f'  <text x="{x + 15:.1f}" y="{cy:.1f}" font-family="{escape(font_family)}" '
-            f'font-size="10.5" font-weight="600" fill="{axis_color}" text-anchor="middle" '
+            f'font-size="{min_fs:.1f}" font-weight="600" fill="{axis_color}" text-anchor="middle" '
             f'transform="rotate(-90 {x + 15:.1f} {cy:.1f})">{escape(yl)}</text>'
         )
     if x_label:
         ann.append(
-            f'  <text x="{px + pw / 2.0:.1f}" y="{y + h - 8:.1f}" font-family="{escape(font_family)}" '
-            f'font-size="10.5" font-weight="600" fill="{axis_color}" text-anchor="middle">{escape(x_label)}</text>'
+            f'  <text x="{px + pw / 2.0:.1f}" y="{y + h - 6:.1f}" font-family="{escape(font_family)}" '
+            f'font-size="{min_fs:.1f}" font-weight="600" fill="{axis_color}" text-anchor="middle">{escape(x_label)}</text>'
         )
 
     geom.append("</g>")
     ann.append("</g>")
     return "\n".join(geom), "\n".join(ann), legend_entries
+
+
+# ---------------------------------------------------------------------------
+# Spatial & Mechanistic Schematic Diagram Engine (Compartments + Nodes + Edges)
+# ---------------------------------------------------------------------------
+
+def render_schematic_svg(
+    schematic: Dict[str, Any],
+    sch_id: str,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    palette: Dict[str, Any],
+    font_family: str,
+    min_fs: float = 14.0,
+    default_src: str = "",
+) -> Tuple[str, str, str, List[Dict[str, Any]]]:
+    """
+    Render a true spatial/mechanistic scientific diagram (compartments, membrane/interface boundaries,
+    positioned entity nodes, and labeled directional/inhibitory/transport arrows).
+    Returns: (entities_svg, connectors_svg, annotations_svg, provenance_items)
+    """
+    src_id = str(schematic.get("source_id", default_src))
+    src_attr = f' data-source-id="{escape(src_id)}"' if src_id else ""
+    ent_parts: List[str] = [
+        f'<g id="{escape(sch_id)}" data-element-role="spatial-schematic"{src_attr}>',
+        f'  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="8" fill="#FFFFFF" stroke="{palette["panel_border"]}" stroke-width="1.2"/>',
+    ]
+    conn_parts: List[str] = [f'<g id="{escape(sch_id)}-edges" data-element-role="schematic-edges"{src_attr}>']
+    ann_parts: List[str] = [f'<g id="{escape(sch_id)}-labels" data-element-role="schematic-annotations"{src_attr}>']
+    prov_items: List[Dict[str, Any]] = []
+
+    # 1. Spatial Compartments (e.g. Extracellular, Membrane, Cytoplasm, Nucleus, Electrolyte, Catalyst)
+    for c_idx, comp in enumerate(schematic.get("compartments", [])):
+        cid = comp.get("id") or f"{sch_id}-comp-{c_idx + 1}"
+        cy = y + float(comp.get("y_frac", 0.0)) * h
+        ch = float(comp.get("h_frac", 0.5)) * h
+        tint = comp.get("tint") or ("#F0F9FF" if c_idx % 2 == 0 else "#F8FAFC")
+        boundary = (comp.get("boundary") or "dashed").lower()
+        ent_parts.append(
+            f'  <rect id="{escape(cid)}" x="{x + 2:.1f}" y="{cy + 2:.1f}" width="{w - 4:.1f}" height="{max(12.0, ch - 4):.1f}" '
+            f'rx="6" fill="{escape(tint)}" stroke="none"/>'
+        )
+        if c_idx > 0:
+            if boundary == "bilayer":
+                # Draw stylized lipid bilayer boundary line
+                ent_parts.append(
+                    f'  <line x1="{x + 4:.1f}" y1="{cy - 3:.1f}" x2="{x + w - 4:.1f}" y2="{cy - 3:.1f}" stroke="{palette["accent_method"]}" stroke-width="2.2"/>'
+                    f'  <line x1="{x + 4:.1f}" y1="{cy + 3:.1f}" x2="{x + w - 4:.1f}" y2="{cy + 3:.1f}" stroke="{palette["accent_method"]}" stroke-width="2.2"/>'
+                )
+            elif boundary == "solid":
+                ent_parts.append(
+                    f'  <line x1="{x + 4:.1f}" y1="{cy:.1f}" x2="{x + w - 4:.1f}" y2="{cy:.1f}" stroke="{palette["panel_border"]}" stroke-width="1.8"/>'
+                )
+            else:
+                ent_parts.append(
+                    f'  <line x1="{x + 4:.1f}" y1="{cy:.1f}" x2="{x + w - 4:.1f}" y2="{cy:.1f}" stroke="{palette["panel_border"]}" stroke-width="1.5" stroke-dasharray="5,4"/>'
+                )
+        clab = str(comp.get("label", ""))
+        if clab:
+            ann_parts.append(
+                f'  <text x="{x + 10:.1f}" y="{cy + min_fs + 3:.1f}" font-family="{escape(font_family)}" '
+                f'font-size="{min_fs:.1f}" font-weight="600" fill="{palette["text_muted"]}" text-anchor="start">{escape(clab)}</text>'
+            )
+
+    # 2. Positioned Scientific Nodes
+    node_centers: Dict[str, Tuple[float, float, float, float]] = {}
+    for n_idx, node in enumerate(schematic.get("nodes", [])):
+        nid = str(node.get("id") or f"{sch_id}-node-{n_idx + 1}")
+        nsrc = str(node.get("source_id", src_id))
+        nsrc_attr = f' data-source-id="{escape(nsrc)}"' if nsrc else ""
+        nx = x + max(0.12, min(0.88, float(node.get("x_frac", 0.5)))) * w
+        ny = y + max(0.16, min(0.86, float(node.get("y_frac", 0.5)))) * h
+        label = str(node.get("label", nid))
+        shape = (node.get("shape") or "pill").lower()
+        color = node.get("color") or palette["series"][n_idx % len(palette["series"])]
+
+        lbl_w = estimate_text_width(label, min_fs)
+        nw = max(68.0, min(w * 0.44, lbl_w + 22.0))
+        nh = max(32.0, min_fs * 2.15)
+        if shape == "circle":
+            r = max(22.0, min(36.0, nw * 0.45))
+            ent_parts.append(
+                f'  <circle id="{escape(nid)}" cx="{nx:.1f}" cy="{ny:.1f}" r="{r:.1f}" '
+                f'fill="{escape(color)}1E" stroke="{escape(color)}" stroke-width="2.2" data-element-role="schematic-node"{nsrc_attr}/>'
+            )
+            node_centers[nid] = (nx, ny, r, r)
+        else:
+            rx = nh / 2.0 if shape == "pill" else 7.0
+            ent_parts.append(
+                f'  <rect id="{escape(nid)}" x="{nx - nw / 2.0:.1f}" y="{ny - nh / 2.0:.1f}" '
+                f'width="{nw:.1f}" height="{nh:.1f}" rx="{rx:.1f}" '
+                f'fill="{escape(color)}1A" stroke="{escape(color)}" stroke-width="2.0" data-element-role="schematic-node"{nsrc_attr}/>'
+            )
+            node_centers[nid] = (nx, ny, nw / 2.0, nh / 2.0)
+
+        ann_parts.append(
+            f'  <text id="{escape(nid)}-label" x="{nx:.1f}" y="{ny + min_fs * 0.36:.1f}" '
+            f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" font-weight="700" '
+            f'fill="{palette["text_primary"]}" text-anchor="middle" data-element-role="node-label"{nsrc_attr}>{escape(label)}</text>'
+        )
+        prov_items.append({"element_id": nid, "role": "schematic-node", "name": label, "source_id": nsrc})
+
+    # 3. Labeled Causal / Spatial Edges
+    for e_idx, edge in enumerate(schematic.get("edges", [])):
+        u = str(edge.get("from", ""))
+        v = str(edge.get("to", ""))
+        if u not in node_centers or v not in node_centers:
+            continue
+        x1, y1, rx1, ry1 = node_centers[u]
+        x2, y2, rx2, ry2 = node_centers[v]
+        dx, dy = x2 - x1, y2 - y1
+        dist = math.hypot(dx, dy) or 1.0
+        ux, uy = dx / dist, dy / dist
+        # Trim endpoints cleanly to node boundaries
+        sx = x1 + ux * (rx1 + 3.0)
+        sy = y1 + uy * (ry1 + 3.0)
+        ex = x2 - ux * (rx2 + 5.0)
+        ey = y2 - uy * (ry2 + 5.0)
+
+        rel = (edge.get("relation") or "activation").lower()
+        esrc = str(edge.get("source_id", src_id))
+        esrc_attr = f' data-source-id="{escape(esrc)}"' if esrc else ""
+        stroke_col = palette["accent_problem"] if rel == "inhibition" else palette["accent_method"]
+        marker_end = "url(#arrow-inhibit)" if rel == "inhibition" else "url(#arrow-flow)"
+        marker_start = ' marker-start="url(#arrow-flow)"' if rel == "bidirectional" else ""
+        dash = ' stroke-dasharray="5,3"' if rel in ("transport", "hypothesis") else ""
+
+        conn_parts.append(
+            f'  <line id="{escape(sch_id)}-edge-{e_idx + 1}" x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" '
+            f'stroke="{escape(stroke_col)}" stroke-width="2.2"{dash}{marker_start} marker-end="{marker_end}" '
+            f'data-relation="{escape(rel)}"{esrc_attr}/>'
+        )
+        elab = str(edge.get("label", ""))
+        if elab:
+            mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0 - 6.0
+            ann_parts.append(
+                f'  <text x="{mx:.1f}" y="{my:.1f}" font-family="{escape(font_family)}" '
+                f'font-size="{min_fs:.1f}" font-weight="600" fill="{escape(stroke_col)}" '
+                f'text-anchor="middle"{esrc_attr}>{escape(elab)}</text>'
+            )
+
+    ent_parts.append("</g>")
+    conn_parts.append("</g>")
+    ann_parts.append("</g>")
+    return "\n".join(ent_parts), "\n".join(conn_parts), "\n".join(ann_parts), prov_items
 
 
 # ---------------------------------------------------------------------------
@@ -754,8 +902,9 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
     gutter = float(preset.get("gutter_px", 22))
     font_family = spec.get("font_family") or preset["font_family"]
 
-    header_h = 84.0 if spec.get("subtitle") else 64.0
-    footer_h = 68.0
+    header_h = 74.0 if spec.get("subtitle") else 56.0
+    footer_h = 56.0
+    min_fs = max(12.0, float(preset.get("min_font_pt", 14.0)))
 
     panels = spec.get("panels", [])
     panel_rects = compute_panel_rects(
@@ -804,9 +953,9 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
     )
     layer_annotations.append("  " + t_svg)
     if subtitle:
-        sub_lines = wrap_text(subtitle, canvas_w - 2 * margin - 140, 13.0, max_lines=1)
+        sub_lines = wrap_text(subtitle, canvas_w - 2 * margin - 140, min_fs, max_lines=1)
         s_svg, _ = svg_text_block(
-            "ga-subtitle", margin, 62.0, sub_lines, 13.0,
+            "ga-subtitle", margin, 58.0, sub_lines, min_fs,
             "#CBD5E1", font_family, font_weight="400", role="subtitle"
         )
         layer_annotations.append("  " + s_svg)
@@ -814,15 +963,15 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
     # Optional Study Tag / Domain Badge on top-right
     if spec.get("study_badge"):
         badge_txt = str(spec["study_badge"])
-        bw = min(240.0, estimate_text_width(badge_txt, 11.5) + 24.0)
+        bw = min(260.0, estimate_text_width(badge_txt, min_fs) + 24.0)
         bx = canvas_w - margin - bw
         layer_bg.append(
             f'  <rect id="study-badge-bg" x="{bx:.1f}" y="{(header_h - 28) / 2.0:.1f}" '
             f'width="{bw:.1f}" height="28" rx="14" fill="#FFFFFF20" stroke="#FFFFFF55" stroke-width="1"/>'
         )
         layer_annotations.append(
-            f'  <text id="study-badge-text" x="{bx + bw / 2.0:.1f}" y="{header_h / 2.0 + 4:.1f}" '
-            f'font-family="{escape(font_family)}" font-size="11.5" font-weight="600" '
+            f'  <text id="study-badge-text" x="{bx + bw / 2.0:.1f}" y="{header_h / 2.0 + 4.5:.1f}" '
+            f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" font-weight="600" '
             f'fill="#FFFFFF" text-anchor="middle">{escape(badge_txt)}</text>'
         )
 
@@ -864,8 +1013,8 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
 
         # Panel step number & title
         layer_annotations.append(
-            f'  <text id="{escape(pid)}-step" x="{px + 24:.1f}" y="{py + 27.5:.1f}" '
-            f'font-family="{escape(font_family)}" font-size="12.5" font-weight="700" '
+            f'  <text id="{escape(pid)}-step" x="{px + 24:.1f}" y="{py + 28.0:.1f}" '
+            f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" font-weight="700" '
             f'fill="#FFFFFF" text-anchor="middle">{escape(str(step_label))}</text>'
         )
         pt_lines = wrap_text(p_title, pw - 56, panel_title_pt, max_lines=1)
@@ -932,22 +1081,22 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
                     )
                     tx = inner_x + icon_sz + 24.0
                     tw = inner_w - icon_sz - 34.0
-                    name_lines = wrap_text(ent.get("name", "Entity"), tw, 13.5, max_lines=1)
+                    name_lines = wrap_text(ent.get("name", "Entity"), tw, max(14.0, min_fs), max_lines=1)
                     detail_txt = ent.get("detail", "")
                     if ent.get("scale"):
                         detail_txt = f"{detail_txt} [{ent['scale']}]".strip()
-                    d_lines = wrap_text(detail_txt, tw, 11.5, max_lines=3) if detail_txt else []
-                    block_h = 18.0 + (len(d_lines) * 15.5 + 4.0 if d_lines else 0.0)
-                    text_start_y = cy + max(22.0, (card_h - block_h) / 2.0 + 13.0)
+                    d_lines = wrap_text(detail_txt, tw, min_fs, max_lines=3) if detail_txt else []
+                    block_h = (min_fs + 4.0) + (len(d_lines) * (min_fs * 1.28) + 4.0 if d_lines else 0.0)
+                    text_start_y = cy + max(20.0, (card_h - block_h) / 2.0 + min_fs * 0.9)
                     n_svg, n_bot = svg_text_block(
-                        f"{eid}-name", tx, text_start_y, name_lines, 13.5,
+                        f"{eid}-name", tx, text_start_y, name_lines, max(14.0, min_fs),
                         palette["text_primary"], font_family, font_weight="700",
                         role="entity-name", source_id=esrc
                     )
                     layer_annotations.append("  " + n_svg)
                     if d_lines:
                         d_svg, _ = svg_text_block(
-                            f"{eid}-detail", tx, n_bot + 11.0, d_lines, 11.5,
+                            f"{eid}-detail", tx, n_bot + min_fs * 0.85, d_lines, min_fs,
                             palette["text_secondary"], font_family,
                             role="entity-detail", source_id=esrc
                         )
@@ -1015,6 +1164,20 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
                     })
                 cursor_y += ent_area_h + 10.0
 
+        # Optional Spatial / Mechanistic Schematic Diagram (Compartments + Nodes + Causal Arrows)
+        if panel.get("schematic"):
+            sch_rem_h = bottom_limit - cursor_y - (76.0 if panel.get("highlights") else (26.0 if panel.get("scale_bar") else 6.0))
+            sch_h = max(140.0, sch_rem_h)
+            s_ent, s_conn, s_ann, s_prov = render_schematic_svg(
+                panel["schematic"], f"{pid}-schematic", inner_x, cursor_y, inner_w, sch_h,
+                palette, font_family, min_fs=min_fs, default_src=p_src
+            )
+            layer_entities.append("  " + s_ent)
+            layer_connectors.append("  " + s_conn)
+            layer_annotations.append("  " + s_ann)
+            provenance_elements.extend(s_prov)
+            cursor_y += sch_h + 10.0
+
         # Optional Source-Preserving Embedded Image (e.g. microscopy / primary biological figure)
         if panel.get("source_image"):
             simg = panel["source_image"]
@@ -1055,7 +1218,7 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
             chart_h = max(140.0, rem_h)
             c_geom, c_ann, c_leg = render_chart_svg(
                 panel["chart"], f"{pid}-chart", inner_x, cursor_y, inner_w, chart_h,
-                palette, font_family, spec_dir
+                palette, font_family, spec_dir, min_fs=min_fs
             )
             layer_charts.append("  " + c_geom)
             layer_annotations.append("  " + c_ann)
@@ -1091,15 +1254,15 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
                 )
                 val_txt = str(hi.get("value", "[UNREPORTED]"))
                 lab_txt = str(hi.get("label", ""))
-                v_lines = wrap_text(val_txt, hw - 10, 15.5, max_lines=1)
+                v_lines = wrap_text(val_txt, hw - 10, max(16.0, min_fs + 2.0), max_lines=1)
                 v_svg, v_bot = svg_text_block(
-                    f"{hid}-val", hx + hw / 2.0, cursor_y + 24.0, v_lines, 15.5,
+                    f"{hid}-val", hx + hw / 2.0, cursor_y + 24.0, v_lines, max(16.0, min_fs + 2.0),
                     accent, font_family, font_weight="700", anchor="middle", source_id=hsrc
                 )
                 layer_annotations.append("  " + v_svg)
-                l_lines = wrap_text(lab_txt, hw - 10, 10.5, max_lines=2)
+                l_lines = wrap_text(lab_txt, hw - 10, min_fs, max_lines=1)
                 l_svg, _ = svg_text_block(
-                    f"{hid}-lab", hx + hw / 2.0, v_bot + 10.0, l_lines, 10.5,
+                    f"{hid}-lab", hx + hw / 2.0, v_bot + min_fs * 0.9, l_lines, min_fs,
                     palette["text_secondary"], font_family, anchor="middle", source_id=hsrc
                 )
                 layer_annotations.append("  " + l_svg)
@@ -1129,7 +1292,7 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
             )
             layer_annotations.append(
                 f'  <text x="{sb_x + sb_len / 2.0:.1f}" y="{sb_y - 6:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="10.0" font-weight="600" fill="{palette["text_primary"]}" text-anchor="middle">{escape(sb_lab)}</text>'
+                f'font-size="{min_fs:.1f}" font-weight="600" fill="{palette["text_primary"]}" text-anchor="middle">{escape(sb_lab)}</text>'
             )
 
     # --- 05 Inter-Panel Narrative Reading Connectors ---
@@ -1167,9 +1330,9 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
     if auto_legend_entries:
         layer_annotations.append(
             f'  <text id="legend-heading" x="{lx:.1f}" y="{ly:.1f}" font-family="{escape(font_family)}" '
-            f'font-size="11.0" font-weight="700" fill="{palette["text_primary"]}">Legend:</text>'
+            f'font-size="{min_fs:.1f}" font-weight="700" fill="{palette["text_primary"]}">Legend:</text>'
         )
-        lx += 54.0
+        lx += estimate_text_width("Legend:", min_fs) + 12.0
         for idx, item in enumerate(auto_legend_entries[:8]):
             col = item.get("color", palette["series"][idx % len(palette["series"])])
             lab = str(item.get("label", f"Item {idx + 1}"))
@@ -1207,9 +1370,9 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
                 )
             layer_annotations.append(
                 f'  <text x="{lx + 20:.1f}" y="{ly:.1f}" font-family="{escape(font_family)}" '
-                f'font-size="11.0" fill="{palette["text_secondary"]}">{escape(lab)}</text>'
+                f'font-size="{min_fs:.1f}" fill="{palette["text_secondary"]}">{escape(lab)}</text>'
             )
-            lx += 28.0 + estimate_text_width(lab, 11.0) + 12.0
+            lx += 28.0 + estimate_text_width(lab, min_fs) + 14.0
 
     # Experimental conditions & provenance footer line
     footer_notes: List[str] = []
@@ -1222,9 +1385,9 @@ def compile_ga_svg(spec: Dict[str, Any], spec_dir: Path) -> Tuple[str, Dict[str,
         if src_ids:
             footer_notes.append(f"Verified Sources: {src_ids}")
     footer_text = "  |  ".join(footer_notes) or "Editable Vector Graphical Abstract (SVG + Source-Bound Provenance)"
-    f_lines = wrap_text(footer_text, canvas_w - 2 * margin, 10.5, max_lines=1)
+    f_lines = wrap_text(footer_text, canvas_w - 2 * margin, min_fs, max_lines=1)
     f_svg, _ = svg_text_block(
-        "ga-footer-provenance", margin, fy + 48.0, f_lines, 10.5,
+        "ga-footer-provenance", margin, fy + 44.0, f_lines, min_fs,
         palette["text_muted"], font_family, role="provenance-footer"
     )
     layer_annotations.append("  " + f_svg)

@@ -1,44 +1,44 @@
 {
-  "_notice": "ILLUSTRATIVE MINIMAL EXAMPLE SPEC ONLY. Demonstrates declarative Semantic IR compiled by scripts/ga_composer.py.",
+  "_notice": "ILLUSTRATIVE MINIMAL EXAMPLE SPEC ONLY. Demonstrates declarative Semantic IR (spatial schematic + native data chart) compiled by scripts/ga_composer.py.",
   "case_id": "example-illustrative-001",
   "preset": "general_academic_widescreen",
   "palette": "materials_energy",
   "layout": "horizontal_4stage",
-  "title": "Atomically Dispersed Ni-N4 Sites Enable Selective CO2 Electroreduction",
-  "subtitle": "Suppressing parasitic HER via single-atom coordination on porous N-doped carbon (0.5 M KHCO3, -0.8 V vs RHE)",
-  "study_badge": "Electrocatalysis | Illustrative Example",
-  "conditions": "0.5 M KHCO3, -0.8 V vs RHE, 25 °C, n = 3 independent electrodes",
+  "title": "Single-Atom Ni-N4 Sites Enable Selective CO2 Electroreduction",
+  "subtitle": "Suppressing parasitic HER on porous N-doped carbon (0.5 M KHCO3, -0.8 V vs RHE)",
+  "study_badge": "Illustrative Example",
+  "conditions": "0.5 M KHCO3, -0.8 V vs RHE, n = 3",
   "sources": [
     {"id": "S1", "file": "minimal_example_input.json", "locator": "study_summary.problem", "note": "Bulk Ni baseline FE_CO = 28.4%"},
-    {"id": "S2", "file": "minimal_example_input.json", "locator": "study_summary.method", "note": "ZIF-8 + Ni(NO3)2 pyrolysis at 900 °C, HAADF-STEM 5 nm"},
-    {"id": "S3", "file": "minimal_example_input.json", "locator": "study_summary.results", "note": "FE_CO comparison (28.4%, 46.2%, 94.6%) and 48 h stability (96.2%)"},
-    {"id": "S4", "file": "minimal_example_input.json", "locator": "study_summary.conclusion", "note": "Lower *COOH barrier, suppressed *H, 3.3x FE_CO gain"}
+    {"id": "S2", "file": "minimal_example_input.json", "locator": "study_summary.method", "note": "ZIF-8 + Ni(NO3)2 pyrolysis at 900 C, 5 nm STEM"},
+    {"id": "S3", "file": "minimal_example_input.json", "locator": "study_summary.results", "note": "FE_CO (28.4%, 46.2%, 94.6%) and 48 h retention (96.2%)"},
+    {"id": "S4", "file": "minimal_example_input.json", "locator": "study_summary.conclusion", "note": "Lower *COOH barrier, suppressed *H, 3.3x gain"}
   ],
-  "sources_footer": "S1: Problem baseline | S2: Synthesis & STEM | S3: Electrochemical data (n=3) | S4: Mechanistic conclusion (Illustrative Example)",
+  "sources_footer": "S1: Problem | S2: Ni-N4 Synthesis | S3: Data (n=3) | S4: Mechanism (Illustrative)",
   "panels": [
     {
       "id": "panel-problem",
       "role": "problem",
       "step_label": "1",
-      "title": "Research Problem",
-      "width_weight": 0.9,
+      "title": "Problem",
+      "width_weight": 0.78,
       "source_id": "S1",
-      "summary": "Bulk Ni electrodes favor parasitic H2 evolution (HER), capping CO selectivity.",
+      "summary": "Bulk Ni favors H2 over CO.",
       "entity_flow": true,
       "entities": [
         {
           "id": "ent-bulk-ni",
           "icon": "warning",
-          "name": "Bulk Ni Surface",
-          "detail": "Strong *H binding drives competing HER; FE_CO = 28.4 ± 2.1%.",
+          "name": "Bulk Ni",
+          "detail": "FE_CO = 28.4%",
           "relation_to_next": "flow",
           "source_id": "S1"
         },
         {
           "id": "ent-bottleneck",
           "icon": "molecule",
-          "name": "High *COOH Barrier",
-          "detail": "Inefficient CO2 activation at -0.8 V vs RHE.",
+          "name": "High *COOH",
+          "detail": "Slow CO2 activation",
           "source_id": "S1"
         }
       ]
@@ -47,55 +47,45 @@
       "id": "panel-method",
       "role": "method",
       "step_label": "2",
-      "title": "Catalyst Design",
-      "width_weight": 1.0,
+      "title": "Ni-N4 Mechanism",
+      "width_weight": 1.12,
       "source_id": "S2",
-      "summary": "Controlled pyrolysis isolates single-atom Ni-N4 active sites.",
-      "entity_flow": true,
-      "entities": [
-        {
-          "id": "ent-synth",
-          "icon": "flask",
-          "name": "ZIF-8 + Ni(NO3)2",
-          "detail": "Pyrolysis at 900 °C under Ar yields porous N-doped carbon.",
-          "relation_to_next": "flow",
-          "source_id": "S2"
-        },
-        {
-          "id": "ent-nin4",
-          "icon": "nanoparticle",
-          "name": "Ni-N4/NC Active Site",
-          "detail": "Atomically dispersed Ni coordinated by 4 N atoms.",
-          "scale": "5 nm STEM",
-          "relation_to_next": "flow",
-          "source_id": "S2"
-        },
-        {
-          "id": "ent-char",
-          "icon": "microscope",
-          "name": "HAADF-STEM & XANES",
-          "detail": "Confirms single-atom dispersion without Ni clusters.",
-          "source_id": "S2"
-        }
-      ],
-      "scale_bar": {"label": "5 nm", "length_px": 50}
+      "summary": "Isolated Ni-N4 steers CO2 -> CO.",
+      "schematic": {
+        "source_id": "S2",
+        "compartments": [
+          {"id": "comp-elec", "label": "0.5 M KHCO3", "y_frac": 0.0, "h_frac": 0.48, "tint": "#EFF6FF"},
+          {"id": "comp-surf", "label": "Ni-N4 / NC", "y_frac": 0.48, "h_frac": 0.52, "tint": "#F0FDF4", "boundary": "solid"}
+        ],
+        "nodes": [
+          {"id": "n-co2", "label": "CO2", "x_frac": 0.22, "y_frac": 0.28, "shape": "pill", "color": "#0369A1", "source_id": "S2"},
+          {"id": "n-nin4", "label": "Ni-N4", "x_frac": 0.44, "y_frac": 0.74, "shape": "circle", "color": "#15803D", "source_id": "S2"},
+          {"id": "n-co", "label": "CO", "x_frac": 0.78, "y_frac": 0.28, "shape": "pill", "color": "#15803D", "source_id": "S3"},
+          {"id": "n-her", "label": "*H / HER", "x_frac": 0.80, "y_frac": 0.74, "shape": "box", "color": "#C2410C", "source_id": "S4"}
+        ],
+        "edges": [
+          {"from": "n-co2", "to": "n-nin4", "label": "", "relation": "activation", "source_id": "S2"},
+          {"from": "n-nin4", "to": "n-co", "label": "*COOH", "relation": "activation", "source_id": "S4"},
+          {"from": "n-nin4", "to": "n-her", "label": "", "relation": "inhibition", "source_id": "S4"}
+        ]
+      },
+      "scale_bar": {"label": "5 nm STEM", "length_px": 54}
     },
     {
       "id": "panel-results",
       "role": "results",
       "step_label": "3",
       "title": "Core Results",
-      "width_weight": 1.25,
+      "width_weight": 1.35,
       "source_id": "S3",
-      "summary": "Ni-N4/NC achieves 94.6% FE_CO and retains 96.2% activity over 48 h.",
       "chart": {
         "type": "bar",
-        "title": "CO Faradaic Efficiency (-0.8 V vs RHE)",
+        "title": "FE_CO (-0.8 V vs RHE)",
         "y_label": "FE_CO",
         "unit": "%",
         "y_min": 0,
         "y_max": 115,
-        "categories": ["Bulk Ni", "N-Carbon", "Ni-N4/NC"],
+        "categories": ["Bulk Ni", "NC", "Ni-N4"],
         "series": [
           {
             "name": "FE_CO (%)",
@@ -107,8 +97,8 @@
         "source_id": "S3"
       },
       "highlights": [
-        {"value": "94.6%", "label": "Peak FE_CO (±1.4%)", "source_id": "S3"},
-        {"value": "48 h", "label": "96.2% retention", "source_id": "S3"}
+        {"value": "94.6%", "label": "Peak FE_CO", "source_id": "S3"},
+        {"value": "48 h", "label": "96.2% kept", "source_id": "S3"}
       ]
     },
     {
@@ -116,28 +106,21 @@
       "role": "conclusion",
       "step_label": "4",
       "title": "Conclusion",
-      "width_weight": 0.85,
+      "width_weight": 0.75,
       "source_id": "S4",
-      "summary": "Single-atom Ni-N4 decouples CO2 activation from parasitic HER.",
+      "summary": "Selective CO2 -> CO.",
       "entity_flow": false,
       "entities": [
         {
           "id": "ent-mech",
           "icon": "check",
-          "name": "Selective Pathway",
-          "detail": "Lowers *COOH barrier while suppressing *H adsorption.",
-          "source_id": "S4"
-        },
-        {
-          "id": "ent-device",
-          "icon": "device",
-          "name": "Scalable Electrolysis",
-          "detail": "3.3× selectivity gain over bulk Ni under mild aqueous conditions.",
+          "name": "Selective",
+          "detail": "HER blocked",
           "source_id": "S4"
         }
       ],
       "highlights": [
-        {"value": "3.3×", "label": "FE_CO vs Bulk Ni", "source_id": "S4"}
+        {"value": "3.3×", "label": "vs Bulk Ni", "source_id": "S4"}
       ]
     }
   ]

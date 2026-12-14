@@ -24,12 +24,18 @@ This Skill guides an Agent to produce or edit **single-page, publication-ready, 
 
 After running Stage 1 (`env_probe.py`), select the path matching `/input`:
 
-- **Path A — Generate New Graphical Abstract from Paper / Notes / PDF**:
-  Build `fact_ledger.json` → author `ga_spec.json` using one of `templates/*.json` → compile with `scripts/ga_composer.py`.
-- **Path B — Data-Backed Graphical Abstract (CSV/TSV/JSON/Table Results)**:
-  Extract exact numeric tables with `scripts/source_extractor.py` → bind real data directly into `ga_spec.json -> panels[*].chart` (inline `series` or `csv_source`) → compile native vector charts with `scripts/ga_composer.py`.
-- **Path C — Source-Preserving Edit of an Existing SVG / Biological Figure**:
-  Inspect existing layers/IDs/texts from `evidence_bundle.json` → author `patch_spec.json` → apply targeted DOM edits with `scripts/svg_patcher.py` so untouched layers, IDs, styles, and original biological/scientific sources are preserved and logged in `change_log.json`. (If the task asks for a full redesign while retaining primary sources, build a new `ga_spec.json` citing every primary source ID and explicitly document changes in `change_log.json`.)
+- **Path A — Declarative Structured GA (`ga_composer.py`)**:
+  Best for standard 4-stage, 3-column mechanism, 2×2, or comparative Graphical Abstracts. Supports **spatial mechanistic schematics** (`panels[*].schematic` with biological/material compartments, lipid-bilayer/solid boundaries, positioned nodes, and labeled activation/inhibition/transport arrows), **native editable vector charts** (`bar`, `grouped_bar`, `horizontal_bar`, `line`, `scatter`, `heatmap` bound directly to CSV/JSON), **base64 source images** (`panels[*].source_image`), and vector icons.
+- **Path B — Bespoke High-Craft Scientific SVG (for Complex Biological Pathways / Custom Apparatus)**:
+  When a case requires a custom spatial biological diagram (e.g., primary biological sources like `figure03` with intricate multi-compartment anatomy, custom organelle geometry, or specialized experimental setups beyond template grids), write a clean Python script in `/app/work/build_ga.py` that emits a bespoke `1200×675` layered SVG following **the exact same canonical standards**:
+  - 7 Inkscape/Illustrator layers from `configs/layer_spec.json` (`layer-background` … `layer-legends`),
+  - CVD-safe & grayscale-tested colors from `configs/palettes.json`,
+  - Live `<text>/<tspan>` with `font-size >= 14` (≥ 5.6 pt at 170 mm print width),
+  - `data-source-id` & `data-narrative-role` attributes + embedded `<metadata>` JSON provenance,
+  - Real data plotted accurately from extracted CSV/PDF tables (never hand-guessed bars),
+  - Then run the exact same Stage 5 pipeline (`ga_render.py` → `ga_qa_validator.py` → `contract_packager.py`).
+- **Path C — Source-Preserving Edit of an Existing SVG / Biological Figure (`svg_patcher.py`)**:
+  Inspect existing layers/IDs/texts from `evidence_bundle.json` → author `patch_spec.json` → apply targeted DOM edits with `scripts/svg_patcher.py` so untouched layers, IDs, styles, and original biological/scientific sources are preserved and logged in `change_log.json`.
 
 ---
 
@@ -64,10 +70,12 @@ python "$SKILL_DIR/scripts/source_extractor.py" \
 From `/app/work/evidence_bundle.json`, write `/app/work/fact_ledger.json` before designing any graphic. Every claim, entity, spatial/causal link, numeric value, unit, scale bar, and experimental condition MUST have a source ID (`S1`, `S2`, ...) pointing to exact `file` + `page/table/row/section`.
 
 ### Stage 3 — Scientific Information Architecture & Visual Spec
-Follow the **3-Second Thumbnail Rule**: a Graphical Abstract must be readable at 33% thumbnail size in 3 seconds, then at full size in 30 seconds:
-- **One clear narrative spine**: Problem → Method → Core Results → Conclusion (no dead-end branches).
-- **One dominant visual anchor**: Give the Core Results panel the largest visual weight (`width_weight` e.g. `1.25–1.4`) so readers spot the primary finding immediately rather than scanning four flat equal boxes.
+Follow the **3-Second Thumbnail & Scientific Fidelity Rules**:
+- **One clear narrative spine**: Problem → Method/Mechanism → Core Results → Conclusion (no dead-end branches; correlation ≠ causation; proposed ≠ observed).
+- **One dominant visual anchor**: Give the Core Results panel the largest visual weight (`width_weight` e.g. `1.3–1.45`, ~35% area share) so readers spot the primary finding in 3 seconds rather than scanning four flat equal boxes.
+- **Thumbnail-legible typography**: Default to `1200×675` (`general_academic_widescreen` / `nature_landscape`) with `font-size >= 14 u` (≥ 5.6 pt at 170 mm print width) so `thumbnail_legibility` passes cleanly.
 - **Tight word budget**: Keep canvas copy concise (aim for 60–90 words outside axis/legend/footer; `ga_qa_validator.py` raises an advisory warning above 120 words). Move verbose caveats to `result.json` or captions.
+- **Spatial schematics over generic text boxes**: Whenever explaining a biological pathway, catalytic interface, or device mechanism, prefer `panels[*].schematic` (compartments + positioned nodes + labeled activation/inhibition/transport arrows) or Path B bespoke vector geometry over stacked rectangular text cards.
 - **Source-image integrity**: If a case supplies a primary biological/microscopy image that must appear, embed it via `panels[*].source_image` (base64-embedded, `preserveAspectRatio="xMidYMid meet"`, explicit `crop` metadata, never stretched) and keep all vector annotations/arrows/text in separate editable layers.
 
 Select:
@@ -79,7 +87,7 @@ Select:
 - **Colorblind-safe & grayscale-tested palette** (`configs/palettes.json`):
   `okabe_ito_academic` (default), `nature_biomed`, `materials_energy`, or `tol_bright`.
 - **Journal preset** (`configs/journal_presets.json`):
-  `general_academic_widescreen` (1600×1000, default), `nature_landscape` (1600×900), `elsevier_standard` (1328×531), `acs_toc` (1000×562), `cell_square` (1200×1200), `rsc_standard` (1200×600).
+  `general_academic_widescreen` (1200×675, thumbnail-optimized default), `nature_landscape` (1200×675), `elsevier_standard` (1328×531), `acs_toc` (1000×562), `cell_square` (1200×1200), `rsc_standard` (1200×600).
 
 Author `/app/work/ga_spec.json` (for Path A/B) or `/app/work/patch_spec.json` (for Path C).
 - Assign explicit `role` (`problem`, `method`, `results`, `conclusion`) to panels so narrative flow is unmistakable.

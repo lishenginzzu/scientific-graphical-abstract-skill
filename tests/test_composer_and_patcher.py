@@ -179,6 +179,25 @@ class TestComposerAndPatcher(unittest.TestCase):
             for ex, vx in zip(err_right_xs, val_xs):
                 self.assertGreater(vx, ex, f"HBar label x={vx} overlaps error bar x2={ex}")
 
+    def test_spatial_schematic_and_all_10_gates_pass_on_example(self) -> None:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+        from ga_qa_validator import audit_svg
+        with tempfile.TemporaryDirectory() as tmp:
+            svg_out = Path(tmp) / "example_v4.svg"
+            proc = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "ga_composer.py"),
+                 "--spec", str(EXAMPLE_SPEC), "--out-svg", str(svg_out)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            raw = svg_out.read_text(encoding="utf-8")
+            self.assertIn('data-element-role="spatial-schematic"', raw)
+            self.assertIn('data-relation="inhibition"', raw)
+            qa = audit_svg(svg_out, None, None)
+            self.assertTrue(qa["hard_gate_passed"], qa)
+            self.assertTrue(qa["gates"]["thumbnail_and_hierarchy"]["passed"], qa["gates"]["thumbnail_and_hierarchy"])
+            self.assertTrue(qa["all_gates_passed"], f"Advisory failures: {qa.get('advisory_gate_failures')}")
+
 
 if __name__ == "__main__":
     unittest.main()

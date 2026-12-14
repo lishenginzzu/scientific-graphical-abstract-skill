@@ -24,20 +24,20 @@
     },
     "nature_landscape": {
       "label": "Nature / Science Single-Page Landscape Summary (16:9)",
-      "width_px": 1600,
-      "height_px": 900,
+      "width_px": 1200,
+      "height_px": 675,
       "aspect_ratio": "16:9",
-      "physical_mm": [180.0, 101.25],
+      "physical_mm": [170.0, 95.6],
       "min_dpi": 300,
-      "min_font_pt": 12,
-      "recommended_title_pt": 24,
-      "recommended_panel_title_pt": 17,
+      "min_font_pt": 14,
+      "recommended_title_pt": 22,
+      "recommended_panel_title_pt": 16,
       "recommended_body_pt": 14,
-      "recommended_caption_pt": 12,
+      "recommended_caption_pt": 14,
       "font_family": "DejaVu Sans, Arial, Helvetica, Liberation Sans, sans-serif",
       "color_space": "RGB (sRGB) with CMYK-friendly gamut",
-      "margin_px": 32,
-      "gutter_px": 24
+      "margin_px": 24,
+      "gutter_px": 18
     },
     "acs_toc": {
       "label": "ACS Table of Contents (TOC) Graphic",
@@ -91,21 +91,21 @@
       "gutter_px": 18
     },
     "general_academic_widescreen": {
-      "label": "General Academic Single-Page Graphical Abstract (16:10, Default)",
-      "width_px": 1600,
-      "height_px": 1000,
-      "aspect_ratio": "16:10",
-      "physical_mm": [200.0, 125.0],
+      "label": "General Academic Single-Page Graphical Abstract (16:9 Thumbnail-Optimized Default)",
+      "width_px": 1200,
+      "height_px": 675,
+      "aspect_ratio": "16:9",
+      "physical_mm": [170.0, 95.6],
       "min_dpi": 300,
-      "min_font_pt": 12,
-      "recommended_title_pt": 25,
-      "recommended_panel_title_pt": 17,
-      "recommended_body_pt": 13.5,
-      "recommended_caption_pt": 12,
+      "min_font_pt": 14,
+      "recommended_title_pt": 22,
+      "recommended_panel_title_pt": 16,
+      "recommended_body_pt": 14,
+      "recommended_caption_pt": 14,
       "font_family": "DejaVu Sans, Arial, Helvetica, Liberation Sans, sans-serif",
       "color_space": "RGB (sRGB) + Grayscale-verified",
-      "margin_px": 32,
-      "gutter_px": 22
+      "margin_px": 24,
+      "gutter_px": 18
     }
   }
 }
