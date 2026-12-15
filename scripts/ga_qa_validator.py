@@ -165,6 +165,7 @@ def audit_svg(
     pdf_path: Optional[Path],
     min_font_pt: float = 9.5,
     render_report_path: Optional[Path] = None,
+    evidence_bundle_path: Optional[Path] = None,
     print_width_mm: float = 170.0,
     min_print_pt: float = 5.5,
     word_budget: int = 120,
@@ -431,6 +432,40 @@ def audit_svg(
             report["issues"].append("Stale export detected: SVG or preview SHA-256 does not match render_report.json. Re-run ga_render.py.")
     report["gates"]["export_freshness"] = {"passed": freshness_ok, **freshness_info}
 
+    # Gate 11: Source-Number Grounding Audit (cross-checks plotted data-value numbers against evidence_bundle.json)
+    num_grounding_ok = True
+    num_info: Dict[str, Any] = {"checked": False}
+    if evidence_bundle_path and evidence_bundle_path.is_file():
+        num_info["checked"] = True
+        ev_text = evidence_bundle_path.read_text(encoding="utf-8-sig", errors="replace")
+        ev_nums = set()
+        for m in re.findall(r"(?<![A-Za-z0-9_.])-?\d+(?:\.\d+)?", ev_text):
+            try:
+                ev_nums.add(round(float(m), 6))
+            except ValueError:
+                pass
+        plotted_vals: List[float] = []
+        for elem in root.iter():
+            dv = elem.attrib.get("data-value")
+            if dv is not None:
+                try:
+                    plotted_vals.append(round(float(dv), 6))
+                except ValueError:
+                    pass
+        ungrounded = sorted({v for v in plotted_vals if v not in ev_nums})
+        grounded_count = len(plotted_vals) - sum(1 for v in plotted_vals if v in ungrounded)
+        num_grounding_ok = len(ungrounded) == 0
+        num_info.update({
+            "plotted_value_count": len(plotted_vals),
+            "grounded_count": grounded_count,
+            "ungrounded_values": ungrounded[:10],
+        })
+        if not num_grounding_ok:
+            report["warnings"].append(
+                f"Ungrounded plotted value(s) not found verbatim in evidence_bundle.json: {ungrounded[:5]}"
+            )
+    report["gates"]["source_number_grounding"] = {"passed": num_grounding_ok, **num_info}
+
     report["passed"] = (
         report["gates"]["xml_valid"]
         and editability_ok
@@ -440,7 +475,7 @@ def audit_svg(
     )
 
     # Distinguish hard (blocking) gates from advisory (guidance) gates so an agent
-    # does not misread `passed: true` as "every one of the 10 gates is green".
+    # does not misread `passed: true` as "every one of the 11 gates is green".
     advisory_failures: List[str] = []
     if not report["gates"].get("typography", {}).get("passed", True):
         advisory_failures.append("typography_floor")
@@ -452,6 +487,8 @@ def audit_svg(
         advisory_failures.append("thumbnail_legibility")
     if report["gates"].get("layout_geometry", {}).get("overlap_count", 0) > 0:
         advisory_failures.append("text_overlap")
+    if not report["gates"].get("source_number_grounding", {}).get("passed", True):
+        advisory_failures.append("source_number_grounding")
     report["hard_gate_passed"] = report["passed"]
     report["advisory_gate_failures"] = advisory_failures
     report["all_gates_passed"] = bool(report["passed"] and not advisory_failures)
@@ -459,11 +496,12 @@ def audit_svg(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run automated 10-gate QA audit on a Graphical Abstract SVG and exports.")
+    parser = argparse.ArgumentParser(description="Run automated 11-gate QA audit on a Graphical Abstract SVG and exports.")
     parser.add_argument("--svg", required=True, help="SVG file to audit")
     parser.add_argument("--png", default="", help="Optional rendered PNG path to verify")
     parser.add_argument("--pdf", default="", help="Optional rendered PDF path to verify")
     parser.add_argument("--render-report", default="", help="Optional render_report.json for SHA-256 freshness binding")
+    parser.add_argument("--evidence-bundle", default="", help="Optional evidence_bundle.json for Gate 11 source-number grounding audit")
     parser.add_argument("--min-font", type=float, default=9.5, help="Minimum SVG font size threshold (u)")
     parser.add_argument("--print-width-mm", type=float, default=170.0, help="Target printed width in mm (default: 170)")
     parser.add_argument("--out", default="", help="Output qa_report.json path")
@@ -475,6 +513,7 @@ def main() -> int:
         Path(args.pdf) if args.pdf else None,
         min_font_pt=args.min_font,
         render_report_path=Path(args.render_report) if args.render_report else None,
+        evidence_bundle_path=Path(args.evidence_bundle) if args.evidence_bundle else None,
         print_width_mm=args.print_width_mm,
     )
 

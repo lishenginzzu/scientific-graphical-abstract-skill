@@ -223,7 +223,36 @@ def render_pdf_with_backends(svg_path: Path, out_pdf: Path, png_fallback: Option
     except Exception:
         pass
 
-    # 4. svglib + reportlab (vector PDF)
+    # 4. Headless Chromium / Chrome / Edge (true vector PDF with selectable text)
+    browser = find_browser()
+    if browser:
+        attempts.append(f"browser:{Path(browser).name}")
+        w, h = parse_svg_size(svg_path)
+        with tempfile.TemporaryDirectory() as tmp:
+            html_path = Path(tmp) / "render_pdf.html"
+            svg_raw = svg_path.read_text(encoding="utf-8", errors="replace")
+            html_path.write_text(
+                f'<!DOCTYPE html><html><head><meta charset="utf-8">'
+                f'<style>@page{{size:{w}px {h}px;margin:0;}}'
+                f'html,body{{margin:0;padding:0;width:{w}px;height:{h}px;background:#fff;overflow:hidden;}}'
+                f'svg{{display:block;width:{w}px;height:{h}px;}}</style></head>'
+                f'<body>{svg_raw}</body></html>',
+                encoding="utf-8",
+            )
+            cmd = [
+                browser,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-sandbox",
+                "--print-to-pdf-no-header",
+                f"--print-to-pdf={out_pdf}",
+                html_path.as_uri(),
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
+            if proc.returncode == 0 and verify_pdf(out_pdf)["valid"]:
+                return f"browser:{Path(browser).name}"
+
+    # 5. svglib + reportlab (vector PDF)
     try:
         from svglib.svglib import svg2rlg  # type: ignore
         from reportlab.graphics import renderPDF  # type: ignore

@@ -65,7 +65,7 @@
         ],
         "edges": [
           {"from": "n-co2", "to": "n-nin4", "label": "", "relation": "activation", "source_id": "S2"},
-          {"from": "n-nin4", "to": "n-co", "label": "*COOH", "relation": "activation", "source_id": "S4"},
+          {"from": "n-nin4", "to": "n-co", "label": "*COOH", "relation": "activation", "curve": -0.14, "source_id": "S4"},
           {"from": "n-nin4", "to": "n-her", "label": "", "relation": "inhibition", "source_id": "S4"}
         ]
       },

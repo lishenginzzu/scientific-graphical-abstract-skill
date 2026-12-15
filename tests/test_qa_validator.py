@@ -63,6 +63,27 @@ class TestQAValidator(unittest.TestCase):
             self.assertFalse(res["gates"]["editability"]["passed"])
             self.assertEqual(res["gates"]["editability"]["distorted_image_count"], 1)
 
+    def test_gate11_source_number_grounding_detects_ungrounded_value(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            svg_path = tdir / "ga.svg"
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "ga_composer.py"),
+                 "--spec", str(EXAMPLE_SPEC), "--out-svg", str(svg_path)],
+                check=True, capture_output=True, text=True,
+            )
+            ev_good = tdir / "ev_good.json"
+            ev_good.write_text('{"text": "FE_CO values were 28.4, 46.2, and 94.6 percent."}', encoding="utf-8")
+            res_good = audit_svg(svg_path, None, None, evidence_bundle_path=ev_good)
+            self.assertTrue(res_good["gates"]["source_number_grounding"]["passed"])
+            self.assertEqual(res_good["gates"]["source_number_grounding"]["ungrounded_values"], [])
+
+            ev_bad = tdir / "ev_bad.json"
+            ev_bad.write_text('{"text": "Only 28.4 and 46.2 were measured."}', encoding="utf-8")
+            res_bad = audit_svg(svg_path, None, None, evidence_bundle_path=ev_bad)
+            self.assertFalse(res_bad["gates"]["source_number_grounding"]["passed"])
+            self.assertIn(94.6, res_bad["gates"]["source_number_grounding"]["ungrounded_values"])
+
 
 if __name__ == "__main__":
     unittest.main()

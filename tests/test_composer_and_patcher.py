@@ -193,6 +193,9 @@ class TestComposerAndPatcher(unittest.TestCase):
             raw = svg_out.read_text(encoding="utf-8")
             self.assertIn('data-element-role="spatial-schematic"', raw)
             self.assertIn('data-relation="inhibition"', raw)
+            self.assertIn("CO₂", raw)      # Unicode scientific formula normalization
+            self.assertIn("Ni-N₄", raw)
+            self.assertIn('d="M ', raw)    # Curved Bezier schematic edge
             qa = audit_svg(svg_out, None, None)
             self.assertTrue(qa["hard_gate_passed"], qa)
             self.assertTrue(qa["gates"]["thumbnail_and_hierarchy"]["passed"], qa["gates"]["thumbnail_and_hierarchy"])

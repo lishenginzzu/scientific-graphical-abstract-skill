@@ -22,6 +22,7 @@ import csv
 import json
 import math
 import mimetypes
+import re
 import sys
 from datetime import datetime, timezone
 from html import escape
@@ -63,10 +64,33 @@ def estimate_text_width(text: str, font_size: float) -> float:
     return sum(estimate_char_width(c, font_size) for c in text)
 
 
+_SUB_DIGITS = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+_CHEM_FORMULA_RE = re.compile(
+    r"\b(CO2|H2O|H2|O2|N2|NH3|CH4|NO2|SO2|H2O2|KHCO3|NaHCO3|CaCl2|MgCl2|Fe2O3|TiO2|SiO2|Al2O3|Ni-N4|Fe-N4|Co-N4|Cu-N4|NO3)\b"
+)
+
+
+def format_scientific_text(text: str) -> str:
+    """Normalize common ASCII scientific notations into publication-grade Unicode typography."""
+    if not text:
+        return text
+    s = str(text)
+    s = s.replace("+/-", "±").replace("<->", "↔").replace("->", "→").replace("<-", "←")
+    s = re.sub(r"(?<=\d)\s*uM\b", " μM", s)
+    s = re.sub(r"(?<=\d)\s*um\b", " μm", s)
+    s = re.sub(r"(?<=\d)\s*ug\b", " μg", s)
+    s = re.sub(r"(?<=\d)\s*uL\b", " μL", s)
+    s = re.sub(r"\buM\b", "μM", s)
+    s = re.sub(r"\bum\b", "μm", s)
+    s = _CHEM_FORMULA_RE.sub(lambda m: m.group(0).translate(_SUB_DIGITS), s)
+    return s
+
+
 def wrap_text(text: str, max_width: float, font_size: float, max_lines: int = 8) -> List[str]:
     """Wrap mixed Latin/CJK text to fit cleanly within max_width without overflow."""
     if not text:
         return []
+    text = format_scientific_text(text)
     paragraphs = str(text).splitlines()
     lines: List[str] = []
 
@@ -809,20 +833,23 @@ def render_schematic_svg(
         nsrc_attr = f' data-source-id="{escape(nsrc)}"' if nsrc else ""
         nx = x + max(0.12, min(0.88, float(node.get("x_frac", 0.5)))) * w
         ny = y + max(0.16, min(0.86, float(node.get("y_frac", 0.5)))) * h
-        label = str(node.get("label", nid))
+        label = format_scientific_text(str(node.get("label", nid)))
         shape = (node.get("shape") or "pill").lower()
         color = node.get("color") or palette["series"][n_idx % len(palette["series"])]
+        icon_kind = node.get("icon", "")
 
         lbl_w = estimate_text_width(label, min_fs)
-        nw = max(68.0, min(w * 0.44, lbl_w + 22.0))
+        icon_pad = 26.0 if icon_kind else 0.0
+        nw = max(68.0, min(w * 0.48, lbl_w + 22.0 + icon_pad))
         nh = max(32.0, min_fs * 2.15)
         if shape == "circle":
-            r = max(22.0, min(36.0, nw * 0.45))
+            r = max(24.0, min(38.0, nw * 0.45))
             ent_parts.append(
                 f'  <circle id="{escape(nid)}" cx="{nx:.1f}" cy="{ny:.1f}" r="{r:.1f}" '
                 f'fill="{escape(color)}1E" stroke="{escape(color)}" stroke-width="2.2" data-element-role="schematic-node"{nsrc_attr}/>'
             )
             node_centers[nid] = (nx, ny, r, r)
+            text_x = nx
         else:
             rx = nh / 2.0 if shape == "pill" else 7.0
             ent_parts.append(
@@ -830,16 +857,26 @@ def render_schematic_svg(
                 f'width="{nw:.1f}" height="{nh:.1f}" rx="{rx:.1f}" '
                 f'fill="{escape(color)}1A" stroke="{escape(color)}" stroke-width="2.0" data-element-role="schematic-node"{nsrc_attr}/>'
             )
+            if icon_kind:
+                ent_parts.append(
+                    "  " + render_icon(
+                        icon_kind, f"{nid}-icon",
+                        nx - nw / 2.0 + 6.0, ny - 11.0, size=22.0,
+                        primary=color, secondary=palette["accent_problem"], accent=palette["accent_results"],
+                        source_id=nsrc,
+                    )
+                )
             node_centers[nid] = (nx, ny, nw / 2.0, nh / 2.0)
+            text_x = nx + (11.0 if icon_kind else 0.0)
 
         ann_parts.append(
-            f'  <text id="{escape(nid)}-label" x="{nx:.1f}" y="{ny + min_fs * 0.36:.1f}" '
+            f'  <text id="{escape(nid)}-label" x="{text_x:.1f}" y="{ny + min_fs * 0.36:.1f}" '
             f'font-family="{escape(font_family)}" font-size="{min_fs:.1f}" font-weight="700" '
             f'fill="{palette["text_primary"]}" text-anchor="middle" data-element-role="node-label"{nsrc_attr}>{escape(label)}</text>'
         )
         prov_items.append({"element_id": nid, "role": "schematic-node", "name": label, "source_id": nsrc})
 
-    # 3. Labeled Causal / Spatial Edges
+    # 3. Labeled Causal / Spatial Edges (supports straight and curved Bezier arrows)
     for e_idx, edge in enumerate(schematic.get("edges", [])):
         u = str(edge.get("from", ""))
         v = str(edge.get("to", ""))
@@ -850,13 +887,13 @@ def render_schematic_svg(
         dx, dy = x2 - x1, y2 - y1
         dist = math.hypot(dx, dy) or 1.0
         ux, uy = dx / dist, dy / dist
-        # Trim endpoints cleanly to node boundaries
         sx = x1 + ux * (rx1 + 3.0)
         sy = y1 + uy * (ry1 + 3.0)
         ex = x2 - ux * (rx2 + 5.0)
         ey = y2 - uy * (ry2 + 5.0)
 
         rel = (edge.get("relation") or "activation").lower()
+        curve = float(edge.get("curve", 0.0) or 0.0)
         esrc = str(edge.get("source_id", src_id))
         esrc_attr = f' data-source-id="{escape(esrc)}"' if esrc else ""
         stroke_col = palette["accent_problem"] if rel == "inhibition" else palette["accent_method"]
@@ -864,14 +901,28 @@ def render_schematic_svg(
         marker_start = ' marker-start="url(#arrow-flow)"' if rel == "bidirectional" else ""
         dash = ' stroke-dasharray="5,3"' if rel in ("transport", "hypothesis") else ""
 
-        conn_parts.append(
-            f'  <line id="{escape(sch_id)}-edge-{e_idx + 1}" x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" '
-            f'stroke="{escape(stroke_col)}" stroke-width="2.2"{dash}{marker_start} marker-end="{marker_end}" '
-            f'data-relation="{escape(rel)}"{esrc_attr}/>'
-        )
-        elab = str(edge.get("label", ""))
-        if elab:
+        if abs(curve) > 1e-3:
+            # Quadratic Bezier curve offset perpendicular to (dx, dy)
+            px_perp, py_perp = -uy, ux
+            ctrl_x = (sx + ex) / 2.0 + px_perp * dist * curve
+            ctrl_y = (sy + ey) / 2.0 + py_perp * dist * curve
+            conn_parts.append(
+                f'  <path id="{escape(sch_id)}-edge-{e_idx + 1}" d="M {sx:.1f},{sy:.1f} Q {ctrl_x:.1f},{ctrl_y:.1f} {ex:.1f},{ey:.1f}" '
+                f'fill="none" stroke="{escape(stroke_col)}" stroke-width="2.2"{dash}{marker_start} marker-end="{marker_end}" '
+                f'data-relation="{escape(rel)}"{esrc_attr}/>'
+            )
+            mx = 0.25 * sx + 0.5 * ctrl_x + 0.25 * ex
+            my = 0.25 * sy + 0.5 * ctrl_y + 0.25 * ey - 6.0
+        else:
+            conn_parts.append(
+                f'  <line id="{escape(sch_id)}-edge-{e_idx + 1}" x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" '
+                f'stroke="{escape(stroke_col)}" stroke-width="2.2"{dash}{marker_start} marker-end="{marker_end}" '
+                f'data-relation="{escape(rel)}"{esrc_attr}/>'
+            )
             mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0 - 6.0
+
+        elab = format_scientific_text(str(edge.get("label", "")))
+        if elab:
             ann_parts.append(
                 f'  <text x="{mx:.1f}" y="{my:.1f}" font-family="{escape(font_family)}" '
                 f'font-size="{min_fs:.1f}" font-weight="600" fill="{escape(stroke_col)}" '

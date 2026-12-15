@@ -68,6 +68,8 @@ python "$SKILL_DIR/scripts/source_extractor.py" \
 ```
 
 From `/app/work/evidence_bundle.json`, write `/app/work/fact_ledger.json` before designing any graphic. Every claim, entity, spatial/causal link, numeric value, unit, scale bar, and experimental condition MUST have a source ID (`S1`, `S2`, ...) pointing to exact `file` + `page/table/row/section`.
+- **Misleading-Label Cross-Check**: Compare any domain/topic tags in `case.json` against the actual raw PDF/CSV/SVG text. If they conflict, follow the raw files 100% and log the discrepancy in `uncertainties`.
+- **Biological Mechanism Rigor** (for primary biological sources such as `figure03`): Preserve exact molecular names, subcellular compartments (extracellular / membrane / cytosol / nucleus / organelle), model/species scope (in vitro ≠ in vivo), and causal polarity (`activation →`, `inhibition ⊣`, `binding —`, `transport ⇢`; never turn correlation into causation).
 
 ### Stage 3 — Scientific Information Architecture & Visual Spec
 Follow the **3-Second Thumbnail & Scientific Fidelity Rules**:
@@ -115,9 +117,9 @@ python "$SKILL_DIR/scripts/svg_patcher.py" \
   --out-changelog /app/output/change_log.json
 ```
 
-### Stage 5 — Multi-Tier Rendering, 10-Gate Automated QA & Contract Packaging
+### Stage 5 — Multi-Tier Rendering, 11-Gate Automated QA & Contract Packaging
 
-1. **Render real PNG (high-DPI) and PDF previews**:
+1. **Render real PNG (high-DPI) and 1-page vector PDF previews**:
 ```bash
 python "$SKILL_DIR/scripts/ga_render.py" \
   --svg /app/output/graphical_abstract.svg \
@@ -127,16 +129,17 @@ python "$SKILL_DIR/scripts/ga_render.py" \
   --report /app/work/render_report.json
 ```
 
-2. **Run 10-gate automated QA validator (including 3-second thumbnail legibility & SHA-256 freshness binding)**:
+2. **Run 11-gate automated QA validator (including thumbnail legibility, SHA-256 freshness binding, and Gate 11 source-number grounding)**:
 ```bash
 python "$SKILL_DIR/scripts/ga_qa_validator.py" \
   --svg /app/output/graphical_abstract.svg \
   --png /app/output/graphical_abstract.png \
   --pdf /app/output/graphical_abstract.pdf \
   --render-report /app/work/render_report.json \
+  --evidence-bundle /app/work/evidence_bundle.json \
   --out /app/output/qa_report.json
 ```
-Inspect `qa_report.json` (and inspect the rendered PNG visually if multimodal inspection is available). **Hard gates** (XML validity, editability, canvas overflow, export integrity, SHA-256 freshness) block `passed`; **advisory gates** (text overlap, typography floor, CVD/contrast, narrative pillars, thumbnail legibility, word budget) are reported under `advisory_gate_failures` and should also be resolved when feasible. If any gate reports `overflow_count > 0`, `overlap_count > 0`, `min_equiv_print_pt < 5.5`, CVD collision, stale preview hash, or missing pillar, refine `ga_spec.json` / `patch_spec.json`, re-render, and re-validate! Also check `render_report.json -> png/pdf.fidelity`; if it is `approximate`, prefer installing `rsvg-convert`/`inkscape`/`cairosvg`/`resvg` for a full-fidelity vector preview.
+Inspect `qa_report.json` (and inspect the rendered PNG visually if multimodal inspection is available). **Hard gates** (XML validity, editability, canvas overflow, export integrity, SHA-256 freshness) block `passed`; **advisory gates** (text overlap, typography floor, CVD/contrast, narrative pillars, thumbnail legibility, word budget, Gate 11 source-number grounding) are reported under `advisory_gate_failures`. **Mandatory v1 → v2 Polish**: After saving a valid v1 checkpoint early, resolve any hard or advisory failure (especially any ungrounded number, label overlap, or weak hierarchy), re-render so SHA-256 freshness stays green, and record refinements in `change_log.json`. Also check `render_report.json -> png/pdf.fidelity`; if it is `approximate`, prefer installing `rsvg-convert`/`inkscape`/`cairosvg`/`resvg` for full-fidelity vector exports.
 
 3. **Package `/app/output/result.json` preserving ALL original contract fields**:
 Write `/app/work/result_payload.json` containing all required contract values, deliverable paths, verified source list, honest `status` (`completed` or `partial`), and `uncertainties`, then run:
